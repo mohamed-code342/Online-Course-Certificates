@@ -1,25 +1,10 @@
-# CertChain: Blockchain-Based Certificate Registry System
+# Online Course Certificates
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Solidity](https://img.shields.io/badge/Solidity-0.8.0-blue.svg)](https://soliditylang.org/)
 [![Python](https://img.shields.io/badge/Python-3.8+-green.svg)](https://www.python.org/)
 [![Web3.py](https://img.shields.io/badge/Web3.py-6.0+-orange.svg)](https://web3py.readthedocs.io/)
 
 CertChain is a decentralized certificate registry system built on Ethereum blockchain, designed to securely issue, verify, and manage digital certificates for online courses. The system combines smart contracts for immutable record-keeping with a user-friendly Python GUI for administration and verification.
-
-## 📋 Table of Contents
-- [Overview](#overview)
-- [Features](#features)
-- [Technologies Used](#technologies-used)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation & Setup](#installation--setup)
-- [Usage](#usage)
-- [Smart Contracts](#smart-contracts)
-- [Scripts Overview](#scripts-overview)
-- [Contributing](#contributing)
-- [Future Improvements](#future-improvements)
-- [License](#license)
 
 ## 🎯 Overview
 
@@ -228,28 +213,6 @@ Provides command-line access to all administrative functions.
 - Write comprehensive tests for new features
 - Update documentation for API changes
 - Ensure smart contract security best practices
-
-## 🔮 Future Improvements
-
-### Short Term
-- [ ] Web-based verification portal
-- [ ] Mobile app for certificate verification
-- [ ] Integration with popular LMS platforms
-- [ ] Certificate PDF generation with QR codes
-
-### Medium Term
-- [ ] Multi-signature certificate approval
-- [ ] Certificate expiration and renewal system
-- [ ] Integration with IPFS for certificate metadata storage
-- [ ] Advanced analytics dashboard
-
-### Long Term
-- [ ] Cross-chain certificate verification
-- [ ] Zero-knowledge proof verification
-- [ ] AI-powered certificate fraud detection
-- [ ] Integration with government education systems
-
-## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
