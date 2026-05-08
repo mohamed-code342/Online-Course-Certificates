@@ -213,9 +213,3 @@ Provides command-line access to all administrative functions.
 - Write comprehensive tests for new features
 - Update documentation for API changes
 - Ensure smart contract security best practices
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-**Built with ❤️ for secure and transparent online education**
