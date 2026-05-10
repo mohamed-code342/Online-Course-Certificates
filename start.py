@@ -16,4 +16,6 @@ if not w3.is_connected():
 print("✅ Ganache connected successfully!")
 print("🚀 Launching GUI...\n")
 
-os.system("python gui.py")
+# Use virtual environment python for gui.py
+import subprocess
+subprocess.run(['c:/Users/maham/Downloads/Online Course Certificates/.venv/Scripts/python.exe', 'gui.py'])

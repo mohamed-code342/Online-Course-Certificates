@@ -176,6 +176,7 @@ contract CertificateRegistry {
 
     function verifyCertificate(uint256 certId)
         public view
+        whenNotPaused
         returns (string memory, string memory, address, uint256, bool)
     {
         require(certId > 0 && certId <= totalCertificates, "Error: Certificate not found!");
@@ -184,7 +185,9 @@ contract CertificateRegistry {
     }
 
     function countCertificatesByCourse(string memory courseName)
-        public view returns (uint256 count)
+        public view
+        whenNotPaused
+        returns (uint256 count)
     {
         for (uint256 i = 1; i <= totalCertificates; i++) {
             if (keccak256(bytes(certificates[i].courseName)) == keccak256(bytes(courseName))) {

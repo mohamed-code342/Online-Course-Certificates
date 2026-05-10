@@ -60,4 +60,9 @@ contract CertificateCoin {
         emit Transfer(from, to, amount);
         return true;
     }
+
+    function transferOwnership(address newAdmin) public onlyOwner {
+        require(newAdmin != address(0), "Error: Invalid new admin address!");
+        admin = newAdmin;
+    }
 }

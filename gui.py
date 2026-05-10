@@ -454,95 +454,106 @@ class CertApp(tk.Tk):
 
     # ── Layout ────────────────────────────────────────────────────────
     def _build(self):
-        # Background canvas (animated)
+        # Background canvas
         self._bg_canvas = GlowCanvas(self, width=980, height=680)
         self._bg_canvas.place(x=0, y=0)
 
-        # Root frame on top of canvas
+        # Root frame
         root = tk.Frame(self, bg=BG, bd=0)
         root.place(x=0, y=0, width=980, height=680)
 
-        # ── Header ────────────────────────────────────────────────────
+        # Header
         hdr = tk.Frame(root, bg=PANEL, height=62)
         hdr.pack(fill="x")
         hdr.pack_propagate(False)
 
-        # Separator line at bottom of header
         tk.Frame(hdr, bg=BORDER2, height=1).pack(side="bottom", fill="x")
 
         logo_frame = tk.Frame(hdr, bg=PANEL)
         logo_frame.pack(side="left", padx=20)
-        tk.Label(logo_frame, text="⬡", font=("Segoe UI Emoji", 22),
-                 bg=PANEL, fg=ACCENT).pack(side="left")
-        tk.Label(logo_frame, text=" CertChain", font=(FONT_UI, 15, "bold"),
-                 bg=PANEL, fg=TEXT).pack(side="left")
-        tk.Label(logo_frame, text="  v1.0", font=(FONT_MONO, 9),
-                 bg=PANEL, fg=TEXT3).pack(side="left", pady=(6, 0))
+        tk.Label(logo_frame, text="⬡", font=("Segoe UI Emoji", 22), bg=PANEL, fg=ACCENT).pack(side="left")
+        tk.Label(logo_frame, text=" CertChain", font=(FONT_UI, 15, "bold"), bg=PANEL, fg=TEXT).pack(side="left")
+        tk.Label(logo_frame, text="  v1.0", font=(FONT_MONO, 9), bg=PANEL, fg=TEXT3).pack(side="left", pady=(6, 0))
 
         right_hdr = tk.Frame(hdr, bg=PANEL)
         right_hdr.pack(side="right", padx=20)
 
-        self.conn_dot = tk.Label(right_hdr, text="●", font=(FONT_UI, 11),
-                                  bg=PANEL, fg=SUCCESS)
+        self.conn_dot = tk.Label(right_hdr, text="●", font=(FONT_UI, 11), bg=PANEL, fg=SUCCESS)
         self.conn_dot.pack(side="left")
-        self.conn_lbl = tk.Label(right_hdr, text=" Ganache", font=(FONT_MONO, 9),
-                                  bg=PANEL, fg=TEXT2)
+        self.conn_lbl = tk.Label(right_hdr, text=" Ganache", font=(FONT_MONO, 9), bg=PANEL, fg=TEXT2)
         self.conn_lbl.pack(side="left")
 
-        self.admin_badge = tk.Label(right_hdr, text="", font=(FONT_MONO, 9, "bold"),
-                                     bg=PANEL, fg=GOLD)
+        self.admin_badge = tk.Label(right_hdr, text="", font=(FONT_MONO, 9, "bold"), bg=PANEL, fg=GOLD)
         self.admin_badge.pack(side="left", padx=(20, 0))
 
         self._check_conn()
 
-        # ── Body ──────────────────────────────────────────────────────
+        # Body
         body = tk.Frame(root, bg=BG)
         body.pack(fill="both", expand=True)
 
-        # ── Sidebar ───────────────────────────────────────────────────
-        sidebar = tk.Frame(body, bg=PANEL, width=190)
-        sidebar.pack(side="left", fill="y")
-        sidebar.pack_propagate(False)
+        # Sidebar
+        self.sidebar = tk.Frame(body, bg=PANEL, width=190)
+        self.sidebar.pack(side="left", fill="y")
+        self.sidebar.pack_propagate(False)
 
-        tk.Frame(sidebar, bg=BORDER, width=1).pack(side="right", fill="y")
+        tk.Frame(self.sidebar, bg=BORDER, width=1).pack(side="right", fill="y")
 
-        tk.Label(sidebar, text="N A V I G A T I O N", font=(FONT_MONO, 8),
-                 bg=PANEL, fg=TEXT3
-                 ).pack(pady=(20, 8), padx=18, anchor="w")
+        tk.Label(self.sidebar, text="N A V I G A T I O N", font=(FONT_MONO, 8),
+                 bg=PANEL, fg=TEXT3).pack(pady=(20, 8), padx=18, anchor="w")
 
-        nav_items = [
-            ("Verify Cert",   "🔍", self.show_verify),
-            ("Check Balance", "💰", self.show_balance),
-            ("Issue Cert",    "📜", self.show_issue),
-            ("Mint Coins",    "🪙", self.show_mint),
-            ("Dashboard",     "📊", self.show_dashboard),
-        ]
-        for label, icon, cmd in nav_items:
-            btn = NavButton(sidebar, label, icon, lambda c=cmd, l=label: self._nav(c, l))
-            btn.pack(fill="x", padx=8, pady=2)
-            self._nav_btns[label] = btn
+        # Initial Sidebar Build
+        self.rebuild_sidebar()
 
-        tk.Frame(sidebar, bg=BORDER, height=1).pack(fill="x", padx=16, pady=14)
-
-        self._login_btn = NavButton(sidebar, "Admin Login", "🔐", self.show_login)
-        self._login_btn.pack(fill="x", padx=8, pady=2)
-
-        # Network info at bottom of sidebar
-        tk.Frame(sidebar, bg=BG).pack(expand=True)
-        info_frame = tk.Frame(sidebar, bg=CARD, padx=14, pady=10)
-        info_frame.pack(fill="x", padx=10, pady=14)
-        tk.Label(info_frame, text="NETWORK", font=(FONT_MONO, 8),
-                 bg=CARD, fg=TEXT3).pack(anchor="w")
-        tk.Label(info_frame, text="Ganache Local", font=(FONT_MONO, 9),
-                 bg=CARD, fg=ACCENT2).pack(anchor="w")
-        tk.Label(info_frame, text="Chain ID: 1337", font=(FONT_MONO, 8),
-                 bg=CARD, fg=TEXT3).pack(anchor="w")
-
-        # ── Main Content ──────────────────────────────────────────────
+        # Main Content
         self.content = tk.Frame(body, bg=BG)
         self.content.pack(side="left", fill="both", expand=True, padx=28, pady=24)
 
         self._nav(self.show_verify, "Verify Cert")
+
+    def rebuild_sidebar(self):
+            """Rebuild sidebar dynamically after login/logout"""
+            # Clear old content
+            for widget in self.sidebar.winfo_children():
+                if widget != self.sidebar:  # avoid destroying the frame itself
+                    widget.destroy()
+
+            self._nav_btns.clear()
+
+            # Common buttons
+            common_nav = [
+                ("Verify Cert",   "🔍", self.show_verify),
+                ("Check Balance", "💰", self.show_balance),
+            ]
+            for label, icon, cmd in common_nav:
+                btn = NavButton(self.sidebar, label, icon, lambda c=cmd, l=label: self._nav(c, l))
+                btn.pack(fill="x", padx=8, pady=2)
+                self._nav_btns[label] = btn
+
+            # Admin Only
+            if self.is_admin:
+                admin_nav = [
+                    ("Issue Cert",    "📜", self.show_issue),
+                    ("Transfer Admin", "🔄", self.show_transfer),
+                    ("Pause / Resume","⏯️", self.show_pause),
+                    ("Dashboard",     "📊", self.show_dashboard),
+                ]
+                for label, icon, cmd in admin_nav:
+                    btn = NavButton(self.sidebar, label, icon, lambda c=cmd, l=label: self._nav(c, l))
+                    btn.pack(fill="x", padx=8, pady=2)
+                    self._nav_btns[label] = btn
+            else:
+                dashboard_btn = NavButton(self.sidebar, "Dashboard", "📊", 
+                                        lambda: self._nav(self.show_dashboard, "Dashboard"))
+                dashboard_btn.pack(fill="x", padx=8, pady=2)
+                self._nav_btns["Dashboard"] = dashboard_btn
+
+            # Separator + Login Button
+            tk.Frame(self.sidebar, bg=BORDER, height=1).pack(fill="x", padx=16, pady=14)
+
+            btn_text = "Logout Admin" if self.is_admin else "Admin Login"
+            self._login_btn = NavButton(self.sidebar, btn_text, "🔐", self.show_login)
+            self._login_btn.pack(fill="x", padx=8, pady=2)
 
     def _nav(self, cmd, label):
         for l, btn in self._nav_btns.items():
@@ -701,42 +712,140 @@ class CertApp(tk.Tk):
             card.pack(fill="x")
             card.add_text(f"Error: {e}")
 
-    # ── Mint ──────────────────────────────────────────────────────────
-    def show_mint(self):
-        self._page_header("Mint CERT Coins", "🔐  Admin access required")
+        # ── Transfer Admin ──────────────────────────────────────
+    def show_transfer(self):
+        self._page_header("Transfer Ownership", "Transfer admin rights to another wallet")
+
         f = self._card_frame()
 
-        self.m_dropdown = SmartDropdown(f, "RECIPIENT ADDRESS", self._get_accounts_map())
-        self.m_dropdown.pack(fill="x", pady=(0, 10))
+        self.t_dropdown = SmartDropdown(
+            f,
+            "NEW ADMIN ADDRESS",
+            self._get_accounts_map()
+        )
+        self.t_dropdown.pack(fill="x", pady=(0, 14))
 
-        self.m_amount = StyledEntry(f, "AMOUNT (CERT)", placeholder="e.g. 100")
-        self.m_amount.pack(fill="x", pady=(0, 14))
+        GlowButton(
+            f,
+            "  🔄  Transfer Ownership",
+            self._do_transfer,
+            style="danger",
+            width=220
+        ).pack(anchor="w")
 
-        GlowButton(f, "  🪙  Mint Coins", self._do_mint,
-                   style="success", width=170).pack(anchor="w")
+        self.t_out = tk.Frame(self.content, bg=BG)
+        self.t_out.pack(fill="x", pady=(14, 0))
 
-        self.m_out = tk.Frame(self.content, bg=BG)
-        self.m_out.pack(fill="x", pady=(14, 0))
 
-    def _do_mint(self):
-        for w in self.m_out.winfo_children(): w.destroy()
+    def _do_transfer(self):
+        for w in self.t_out.winfo_children():
+            w.destroy()
+
         if not self.is_admin:
-            card = ResultCard(self.m_out, status="error")
+            card = ResultCard(self.t_out, status="error")
             card.pack(fill="x")
             card.add_text("Access denied. Please login as Admin first.")
             return
+
         try:
-            addr    = self.m_dropdown.get_address()
-            amount  = int(self.m_amount.get())
-            receipt = send_tx(coin.functions.mint(addr, amount))
+            new_admin = self.t_dropdown.get_address()
+
+            current_admin = registry.functions.getAdmin().call()
+
+            receipt = send_tx(
+                registry.functions.transferOwnership(new_admin),
+                sender=current_admin
+            )
+
             ok = receipt and receipt.status == 1
-            card = ResultCard(self.m_out, status="success" if ok else "error")
+
+            card = ResultCard(
+                self.t_out,
+                status="success" if ok else "error"
+            )
             card.pack(fill="x")
-            card.add_text(f"✅  Minted {amount:,} CERT successfully!" if ok else "❌  Transaction failed.")
+
+            if ok:
+                card.add_text(
+                    f"✅ Ownership transferred successfully!\n\nNew Admin:\n{new_admin}"
+                )
+            else:
+                card.add_text("❌ Transfer failed.")
+
         except Exception as e:
-            card = ResultCard(self.m_out, status="error")
+            card = ResultCard(self.t_out, status="error")
             card.pack(fill="x")
             card.add_text(f"Error: {e}")
+        
+    # ── Pause / Resume ─────────────────────────────────────────────────
+    def show_pause(self):
+        # ── Security Check: Only Admin can access this page ──
+        if not self.is_admin:
+            self._page_header("Access Denied", "This section is for Admin only")
+            f = self._card_frame()
+            card = ResultCard(f, status="error")
+            card.pack(fill="x")
+            card.add_text("❌ You don't have permission to access this section.\nOnly the Admin can Pause or Resume the contract.")
+            return
+
+        # ── Admin Page Content ──
+        self._page_header("Pause / Resume Contract", "Emergency Stop Control - Admin Only")
+        f = self._card_frame()
+
+        paused = registry.functions.paused().call()
+
+        status_frame = tk.Frame(f, bg=CARD)
+        status_frame.pack(fill="x", pady=(0, 20))
+
+        tk.Label(status_frame, text="Current Status", font=(FONT_MONO, 10),
+                 bg=CARD, fg=TEXT2).pack(anchor="w")
+        
+        status_text = "🛑 CONTRACT IS PAUSED" if paused else "✅ CONTRACT IS ACTIVE"
+        status_color = DANGER if paused else SUCCESS
+        tk.Label(status_frame, text=status_text, font=(FONT_UI, 14, "bold"),
+                 bg=CARD, fg=status_color).pack(anchor="w", pady=8)
+
+        btn_text = "▶️  Resume Contract" if paused else "⏸️  Pause Contract"
+        btn_style = "danger" if not paused else "success"
+
+        GlowButton(f, btn_text, self._toggle_pause, 
+                   style=btn_style, width=220).pack(pady=10)
+
+        self.pause_out = tk.Frame(self.content, bg=BG)
+        self.pause_out.pack(fill="x", pady=20)
+
+    def _toggle_pause(self):
+        for w in self.pause_out.winfo_children(): 
+            w.destroy()
+        
+        try:
+            paused = registry.functions.paused().call()
+            
+            if not paused:
+                # Pause the contract
+                receipt = send_tx(registry.functions.pause())
+                msg = "🛑 Contract has been PAUSED successfully!"
+                color = DANGER
+            else:
+                # Resume the contract
+                receipt = send_tx(registry.functions.resume())
+                msg = "✅ Contract has been RESUMED successfully!"
+                color = SUCCESS
+
+            if receipt:
+                card = ResultCard(self.pause_out, status="success" if not paused else "info")
+                card.pack(fill="x")
+                card.add_text(msg)
+            else:
+                card = ResultCard(self.pause_out, status="error")
+                card.pack(fill="x")
+                card.add_text("❌ Transaction failed!")
+                
+        except Exception as e:
+            card = ResultCard(self.pause_out, status="error")
+            card.pack(fill="x")
+            card.add_text(f"Error: {e}")
+
 
     # ── Dashboard ─────────────────────────────────────────────────────
     def show_dashboard(self):
@@ -843,7 +952,9 @@ class CertApp(tk.Tk):
         self.pw_entry.entry.bind("<Return>", lambda e: self._do_login())
 
     def _do_login(self):
-        for w in self.login_out.winfo_children(): w.destroy()
+        for w in self.login_out.winfo_children(): 
+            w.destroy()
+        
         if self.pw_entry.get() == ADMIN_PASSWORD:
             self.is_admin = True
             self.admin_badge.config(text="  ✦ Admin Mode")
@@ -851,13 +962,30 @@ class CertApp(tk.Tk):
             self._login_btn._draw()
             card = ResultCard(self.login_out, status="success")
             card.pack(fill="x")
-            card.add_text("✅  Authentication successful. Redirecting…")
-            self.after(900, lambda: self._nav(self.show_dashboard, "Dashboard"))
+            card.add_text("✅ Login successful!\nRedirecting to Admin Dashboard...")
+            
+            self.after(1000, self._refresh_sidebar)
+            
         else:
             card = ResultCard(self.login_out, status="error")
             card.pack(fill="x")
-            card.add_text("❌  Incorrect password. Access denied.")
+            card.add_text("❌ Incorrect password!")
 
+    def _refresh_sidebar(self):
+        """Refresh navigation after login/logout"""
+
+        # Rebuild sidebar بالكامل
+        self.rebuild_sidebar()
+
+        # Clear current content
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+        # Open correct page
+        if self.is_admin:
+            self._nav(self.show_dashboard, "Dashboard")
+        else:
+            self._nav(self.show_verify, "Verify Cert")  
 
 # ══════════════════════════════════════════════════════════════════════
 if __name__ == "__main__":
